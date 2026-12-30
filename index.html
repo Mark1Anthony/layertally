@@ -77,7 +77,12 @@
   footer{color:var(--dim);font-size:.72rem;text-align:center;padding:4px 0 8px}
   .reset{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:10px 14px;font:600 .82rem/1 system-ui,sans-serif;cursor:pointer;width:100%}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+
+  #metrics{font-size:.85rem;line-height:1.55;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+  #metrics button{font:inherit;background:var(--bg2);color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+  #metrics a{color:var(--acc)}
+  #metrics p{margin:8px 0}
+  </style>
 </head>
 <body>
 <div class="wrap">
@@ -88,6 +93,12 @@
       <a href="./">DE</a><a href="./en/">EN</a>
     </div>
   </header>
+  <section id="metrics" hidden>
+    <strong>Freiwillige Statistik für diese Seite erlauben?</strong>
+    <p>Umami Cloud zählt Besuche und Klicks zu Payhip ohne Analyse-Cookies. Dabei werden IP-Adresse und Browserinformationen verarbeitet. Rechenwerte bleiben hier. Deine Wahl gilt bis zum Schließen oder Neuladen dieser Seite. <a rel="noreferrer" target="_blank" href="https://umami.is/privacy">Datenschutz</a></p>
+    <button id="noStats" type="button">Nein danke</button>
+    <button id="yesStats" type="button">Erlauben</button>
+  </section>
 
   <section>
     <h2 data-i18n="h_job">Druckauftrag</h2>
@@ -369,5 +380,35 @@
   setCur();
 })();
 </script>
-</body>
+<script>
+  (function(){
+    if(location.hostname!=='mark1anthony.github.io'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return;
+    const box=document.getElementById('metrics'), allow=document.getElementById('yesStats'), stop=document.getElementById('noStats');
+    let active=false;
+    box.hidden=false;
+    window.filterLayerStats=function(type,p){
+      if(!active || type!=='event' || (p.name && p.name!=='payhip_click')) return false;
+      const clean={website:'5168f461-039b-4f6d-bc1f-981c048c4e01',hostname:'mark1anthony.github.io',url:'/layertally/'};
+      if(p.name) clean.name=p.name;
+      return clean;
+    };
+    stop.onclick=function(){active=false;box.hidden=true};
+    allow.onclick=function(){
+      if(active)return;
+      active=true;
+      allow.hidden=true;
+      stop.textContent='Statistik beenden';
+      box.querySelector('strong').textContent='Statistik erlaubt';
+      const tracker=document.createElement('script');
+      tracker.src='https://cloud.umami.is/script.js';
+      tracker.referrerPolicy='no-referrer';
+      Object.assign(tracker.dataset,{websiteId:'5168f461-039b-4f6d-bc1f-981c048c4e01',beforeSend:'filterLayerStats',doNotTrack:'true',excludeSearch:'true',excludeHash:'true',fetchCredentials:'omit',performance:'false',errors:'false'});
+      tracker.onerror=function(){active=false;box.hidden=true};
+      document.head.appendChild(tracker);
+    };
+    document.querySelector('a.pro').addEventListener('click',function(){
+      if(active && window.umami) window.umami.track('payhip_click');
+    });
+  })();
+  </script></body>
 </html>
