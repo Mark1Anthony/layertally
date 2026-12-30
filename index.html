@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>3D-Druck-Kostenrechner kostenlos | LayerTally</title>
+<meta name="description" content="Berechne die Kosten pro 3D-Druck mit Filament, Strom, Verschleiß, Arbeitszeit und Fehldrucken. Kostenlos und ohne Anmeldung.">
+<link rel="canonical" href="https://mark1anthony.github.io/layertally/">
+<link rel="alternate" hreflang="de" href="https://mark1anthony.github.io/layertally/">
+<link rel="alternate" hreflang="en" href="https://mark1anthony.github.io/layertally/en/">
+<meta property="og:title" content="3D-Druck-Kostenrechner kostenlos | LayerTally">
+<meta property="og:description" content="Berechne die Kosten pro 3D-Druck mit Filament, Strom, Verschleiß, Arbeitszeit und Fehldrucken. Kostenlos und ohne Anmeldung.">
+<style>
+.guide{line-height:1.55;padding:20px 0}.guide a,.langbar a{color:var(--acc)}.langbar a{padding:7px 10px}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0d1117; --bg2:#151b24; --card:#161d27; --line:#252e3b;
+    --txt:#e8edf4; --dim:#9aa7b8; --acc:#3ddc97; --acc2:#7aa2ff;
+    --warn:#ff6b6b; --radius:14px;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:linear-gradient(180deg,#0d1117 0%,#0f1620 100%);
+    color:var(--txt); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 140px}
+  header{display:flex;align-items:center;gap:10px;padding:18px 0 8px}
+  .logo{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));position:relative;overflow:hidden}
+  .logo span{position:absolute;left:5px;right:5px;height:3px;background:rgba(13,17,23,.55);border-radius:2px}
+  .logo span:nth-child(1){top:8px}.logo span:nth-child(2){top:15px}.logo span:nth-child(3){top:22px}
+  h1{font-size:1.25rem;margin:0;letter-spacing:.2px}
+  h1 small{display:block;font-weight:400;font-size:.72rem;color:var(--dim);letter-spacing:.3px}
+  .langbar{margin-left:auto;display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .langbar button{background:none;border:0;color:var(--dim);font:600 .78rem/1 system-ui,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .langbar button[aria-pressed="true"]{background:var(--acc);color:#07120d}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+  h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.09em;color:var(--acc);margin:0 0 12px}
+  .row{display:flex;gap:10px}
+  .row>.f{flex:1;min-width:0}
+  .f{margin-bottom:12px}
+  .f:last-child{margin-bottom:0}
+  label{display:block;font-size:.8rem;color:var(--dim);margin-bottom:5px}
+  .ig{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .ig:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(61,220,151,.14)}
+  input,select{width:100%;background:none;border:0;color:var(--txt);font:600 1rem/1 system-ui,sans-serif;padding:12px 10px;min-width:0}
+  input:focus,select:focus{outline:none}
+  input[type=number]{-moz-appearance:textfield}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  select{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .unit{display:flex;align-items:center;padding:0 11px;font-size:.78rem;color:var(--dim);background:rgba(255,255,255,.03);border-left:1px solid var(--line);white-space:nowrap}
+  .ig.bad{border-color:var(--warn)}
+  .err{display:none;font-size:.74rem;color:var(--warn);margin-top:4px}
+  .err.on{display:block}
+  .hint{font-size:.74rem;color:var(--dim);margin:-4px 0 10px}
+  .lines{display:flex;flex-direction:column;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .ln{display:flex;justify-content:space-between;gap:12px;background:var(--bg2);padding:10px 12px;font-size:.9rem}
+  .ln b{font-variant-numeric:tabular-nums;font-weight:600}
+  .ln.sum{background:#1b2430}
+  .bar{height:7px;border-radius:999px;background:var(--bg2);display:flex;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;transition:width .25s}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:2px}
+  .total{position:fixed;left:0;right:0;bottom:0;background:rgba(13,17,23,.93);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .total .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .total .k{font-size:.74rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+  .total .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc)}
+  .total .alt{margin-left:auto;text-align:right}
+  .total .alt .v{font-size:1.05rem;color:var(--txt)}
+  .pro{display:block;background:linear-gradient(135deg,rgba(122,162,255,.14),rgba(61,220,151,.12));border:1px solid rgba(122,162,255,.35);border-radius:var(--radius);padding:14px;text-decoration:none;color:var(--txt);margin:12px 0}
+  .pro strong{display:block;font-size:.98rem;margin-bottom:4px}
+  .pro em{font-style:normal;font-size:.82rem;color:var(--dim);display:block}
+  .pro .cta{display:inline-block;margin-top:10px;font-size:.84rem;font-weight:700;color:var(--acc2)}
+  footer{color:var(--dim);font-size:.72rem;text-align:center;padding:4px 0 8px}
+  .reset{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:10px 14px;font:600 .82rem/1 system-ui,sans-serif;cursor:pointer;width:100%}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span></span><span></span><span></span></div>
+    <h1>LayerTally<small data-i18n="sub">Kostenrechner für den 3D-Druck</small></h1>
+    <div class="langbar" role="group" aria-label="Sprache / Language">
+      <a href="./">DE</a><a href="./en/">EN</a>
+    </div>
+  </header>
+
+  <section>
+    <h2 data-i18n="h_job">Druckauftrag</h2>
+    <div class="row">
+      <div class="f"><label for="hours" data-i18n="l_h">Druckzeit (Stunden)</label>
+        <div class="ig"><input id="hours" type="number" inputmode="decimal" min="0" step="0.1" value="6"><span class="unit">h</span></div></div>
+      <div class="f"><label for="mins" data-i18n="l_min">Minuten</label>
+        <div class="ig"><input id="mins" type="number" inputmode="numeric" min="0" max="59" step="1" value="30"><span class="unit">min</span></div></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="parts" data-i18n="l_parts">Teile pro Druck</label>
+        <div class="ig"><input id="parts" type="number" inputmode="numeric" min="1" step="1" value="1"><span class="unit" data-i18n="u_pcs">Stk</span></div></div>
+      <div class="f"><label for="cur" data-i18n="l_cur">Währung</label>
+        <div class="ig"><select id="cur">
+          <option value="€ ">EUR (&euro;)</option><option value="$ ">USD ($)</option>
+          <option value="£ ">GBP (&pound;)</option><option value="CHF ">CHF</option>
+          <option value="zł ">PLN (z&#322;)</option>
+        </select></div></div>
+    </div>
+    <div class="f"><div class="err" id="e_time"></div><div class="err" id="e_parts"></div></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_mat">Material</h2>
+    <div class="row">
+      <div class="f"><label for="weight" data-i18n="l_w">Materialverbrauch</label>
+        <div class="ig"><input id="weight" type="number" inputmode="decimal" min="0" step="1" value="120"><span class="unit">g</span></div></div>
+      <div class="f"><label for="kg" data-i18n="l_kg">Preis je Kilogramm</label>
+        <div class="ig"><input id="kg" type="number" inputmode="decimal" min="0" step="0.5" value="22"><span class="unit cur">&euro;/kg</span></div></div>
+    </div>
+    <p class="hint" data-i18n="hint_mat">Stützen, Brim und Purge mitzählen – der Slicer zeigt den Gesamtverbrauch.</p>
+    <div class="f"><label for="extra" data-i18n="l_extra">Zusatzmaterial je Druck (Kleber, Inserts, Lack)</label>
+      <div class="ig"><input id="extra" type="number" inputmode="decimal" min="0" step="0.1" value="0"><span class="unit cur">&euro;</span></div></div>
+    <div class="err" id="e_mat"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_pow">Strom</h2>
+    <div class="row">
+      <div class="f"><label for="watt" data-i18n="l_watt">Mittlere Leistung</label>
+        <div class="ig"><input id="watt" type="number" inputmode="decimal" min="0" step="5" value="110"><span class="unit">W</span></div></div>
+      <div class="f"><label for="kwh" data-i18n="l_kwh">Strompreis</label>
+        <div class="ig"><input id="kwh" type="number" inputmode="decimal" min="0" step="0.01" value="0.32"><span class="unit cur">&euro;/kWh</span></div></div>
+    </div>
+    <p class="hint" data-i18n="hint_pow">Mittelwert über den ganzen Druck, inklusive Heizbett und Standby.</p>
+    <div class="err" id="e_pow"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_mach">Maschinenstunden</h2>
+    <div class="row">
+      <div class="f"><label for="buy" data-i18n="l_buy">Anschaffung & Zubehör</label>
+        <div class="ig"><input id="buy" type="number" inputmode="decimal" min="0" step="10" value="450"><span class="unit cur">&euro;</span></div></div>
+      <div class="f"><label for="life" data-i18n="l_life">Nutzungsdauer</label>
+        <div class="ig"><input id="life" type="number" inputmode="decimal" min="1" step="100" value="4000"><span class="unit">h</span></div></div>
+    </div>
+    <div class="f"><label for="maint" data-i18n="l_maint">Wartung & Verschleiß je Stunde (Düsen, Platten, Riemen)</label>
+      <div class="ig"><input id="maint" type="number" inputmode="decimal" min="0" step="0.01" value="0.05"><span class="unit cur">&euro;/h</span></div></div>
+    <div class="err" id="e_mach"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_lab">Arbeit</h2>
+    <div class="row">
+      <div class="f"><label for="work" data-i18n="l_work">Vor- & Nachbearbeitung</label>
+        <div class="ig"><input id="work" type="number" inputmode="decimal" min="0" step="5" value="20"><span class="unit">min</span></div></div>
+      <div class="f"><label for="rate" data-i18n="l_rate">Stundensatz</label>
+        <div class="ig"><input id="rate" type="number" inputmode="decimal" min="0" step="1" value="25"><span class="unit cur">&euro;/h</span></div></div>
+    </div>
+    <p class="hint" data-i18n="hint_lab">Slicen, Platte vorbereiten, Stützen entfernen, Schleifen, Verpacken.</p>
+    <div class="err" id="e_lab"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_risk">Ausschuss & Aufschlag</h2>
+    <div class="row">
+      <div class="f"><label for="fail" data-i18n="l_fail">Fehldruckquote</label>
+        <div class="ig"><input id="fail" type="number" inputmode="decimal" min="0" max="95" step="1" value="8"><span class="unit">%</span></div></div>
+      <div class="f"><label for="marg" data-i18n="l_marg">Gewinnaufschlag</label>
+        <div class="ig"><input id="marg" type="number" inputmode="decimal" min="0" step="5" value="30"><span class="unit">%</span></div></div>
+    </div>
+    <p class="hint" data-i18n="hint_risk">Fehldrucke kosten hier volles Material, Strom und Maschinenzeit. Arbeitszeit wird einmal pro Auftrag berechnet. Der Aufschlag bezieht sich auf die Kosten. Gebühren, Versand und Steuern sind nicht enthalten.</p>
+    <div class="err" id="e_risk"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h_res">Kostenaufstellung</h2>
+    <div class="bar" aria-hidden="true">
+      <i id="b_mat" style="background:#3ddc97"></i><i id="b_pow" style="background:#7aa2ff"></i>
+      <i id="b_mach" style="background:#ffb86b"></i><i id="b_lab" style="background:#c792ea"></i>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot" style="background:#3ddc97"></i><em style="font-style:normal" data-i18n="h_mat">Material</em></span>
+      <span><i class="dot" style="background:#7aa2ff"></i><em style="font-style:normal" data-i18n="h_pow">Strom</em></span>
+      <span><i class="dot" style="background:#ffb86b"></i><em style="font-style:normal" data-i18n="h_mach">Maschinenstunden</em></span>
+      <span><i class="dot" style="background:#c792ea"></i><em style="font-style:normal" data-i18n="h_lab">Arbeit</em></span>
+    </div>
+    <div class="lines">
+      <div class="ln"><span data-i18n="r_mat">Material</span><b id="r_mat">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_pow">Strom</span><b id="r_pow">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_mach">Maschinenstunden</span><b id="r_mach">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_lab">Arbeit</span><b id="r_lab">&ndash;</b></div>
+      <div class="ln sum"><span data-i18n="r_sub">Selbstkosten je Druck</span><b id="r_sub">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_fail">Ausschussanteil</span><b id="r_fail">&ndash;</b></div>
+      <div class="ln sum"><span data-i18n="r_tot">Kosten inkl. Ausschuss</span><b id="r_tot">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_unit">Stückpreis (Kosten)</span><b id="r_unit">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_sell">Verkaufspreis je Stück</span><b id="r_sell">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_profit">Gewinn je Stück</span><b id="r_profit">&ndash;</b></div>
+      <div class="ln"><span data-i18n="r_hr">Kosten je Druckstunde</span><b id="r_hr">&ndash;</b></div>
+    </div>
+    <button class="reset" type="button" id="reset" data-i18n="reset">Werte zurücksetzen</button>
+  </section>
+
+  <section class="guide"><h2>Was kostet ein Druck mit fünf Stunden Laufzeit?</h2><p>120 g Filament zu 20 €/kg kosten 2,40 €. Bei 100 Watt verbraucht der Drucker in fünf Stunden 0,5 kWh. Zu 0,30 €/kWh kommen 0,15 € dazu. Mit 0,25 € Verschleiß je Stunde sind das 3,80 € vor Arbeitszeit. Bei 10 % Fehldrucken teilst du durch 0,90 und erhältst 4,22 € je gelungenem Druck.</p><p>Trage die Gesamtwerte für alle Teile ein. 25 % Aufschlag auf 10 € ergeben 12,50 € Verkaufspreis und 20 % Marge.</p></section><a class="pro" href="https://payhip.com/b/oWdA7" target="_blank" rel="noopener noreferrer">
+    <strong data-i18n="pro_t">LayerTally Pro – Offline-Version</strong>
+    <em data-i18n="pro_d">Mehrere Drucker und Materialien, Auftragsverwaltung, Angebots-PDF, CSV-Export, Mehrfarbdruck und Chargenkalkulation – läuft ohne Internet.</em>
+    <span class="cta" data-i18n="pro_c">Pro ansehen →</span>
+  </a>
+
+  <footer><span data-i18n="foot">Alle Berechnungen laufen lokal im Browser. Deine Rechenwerte bleiben im Browser.</span></footer>
+</div>
+
+<div class="total">
+  <div class="in">
+    <div><div class="k" data-i18n="t_unit">Stückpreis</div><div class="v" id="t_unit">&ndash;</div></div>
+    <div class="alt"><div class="k" data-i18n="t_sell">Verkauf je Stück</div><div class="v" id="t_sell">&ndash;</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var T={
+    de:{sub:"Kostenrechner für den 3D-Druck",h_job:"Druckauftrag",l_h:"Druckzeit (Stunden)",l_min:"Minuten",
+      l_parts:"Teile pro Druck",u_pcs:"Stk",l_cur:"Währung",h_mat:"Material",l_w:"Materialverbrauch",
+      l_kg:"Preis je Kilogramm",hint_mat:"Stützen, Brim und Purge mitzählen – der Slicer zeigt den Gesamtverbrauch.",
+      l_extra:"Zusatzmaterial je Druck (Kleber, Inserts, Lack)",h_pow:"Strom",l_watt:"Mittlere Leistung",l_kwh:"Strompreis",
+      hint_pow:"Mittelwert über den ganzen Druck, inklusive Heizbett und Standby.",h_mach:"Maschinenstunden",
+      l_buy:"Anschaffung & Zubehör",l_life:"Nutzungsdauer",l_maint:"Wartung & Verschleiß je Stunde (Düsen, Platten, Riemen)",
+      h_lab:"Arbeit",l_work:"Vor- & Nachbearbeitung",l_rate:"Stundensatz",
+      hint_lab:"Slicen, Platte vorbereiten, Stützen entfernen, Schleifen, Verpacken.",h_risk:"Ausschuss & Aufschlag",
+      l_fail:"Fehldruckquote",l_marg:"Gewinnaufschlag",
+      hint_risk:"Fehldrucke kosten hier volles Material, Strom und Maschinenzeit. Arbeitszeit wird einmal pro Auftrag berechnet. Der Aufschlag bezieht sich auf die Kosten. Gebühren, Versand und Steuern sind nicht enthalten.",h_res:"Kostenaufstellung",
+      r_mat:"Material",r_pow:"Strom",r_mach:"Maschinenstunden",r_lab:"Arbeit",r_sub:"Selbstkosten je Druck",
+      r_fail:"Ausschussanteil",r_tot:"Kosten inkl. Ausschuss",r_unit:"Stückpreis (Kosten)",
+      r_sell:"Verkaufspreis je Stück",r_profit:"Gewinn je Stück",r_hr:"Kosten je Druckstunde",
+      reset:"Werte zurücksetzen",pro_t:"LayerTally Pro – Offline-Version",
+      pro_d:"Mehrere Drucker und Materialien, Auftragsverwaltung, Angebots-PDF, CSV-Export, Mehrfarbdruck und Chargenkalkulation – läuft ohne Internet.",
+      pro_c:"Pro ansehen →",foot:"Alle Berechnungen laufen lokal im Browser. Deine Rechenwerte bleiben im Browser.",
+      t_unit:"Stückpreis",t_sell:"Verkauf je Stück",
+      e_time:"Druckzeit angeben: Stunden und Minuten müssen Zahlen ≥ 0 sein, Minuten unter 60.",
+      e_time0:"Die Druckzeit muss größer als 0 sein.",
+      e_parts:"Teile pro Druck: ganze Zahl ab 1.",e_mat:"Material: Verbrauch, Kilopreis und Zusatzmaterial müssen Zahlen ≥ 0 sein.",
+      e_pow:"Strom: Leistung und Preis müssen Zahlen ≥ 0 sein.",
+      e_mach:"Maschine: Anschaffung ≥ 0 und Nutzungsdauer > 0 angeben.",
+      e_lab:"Arbeit: Minuten und Stundensatz müssen Zahlen ≥ 0 sein.",
+      e_risk:"Ausschuss 0–95 % und Aufschlag ≥ 0 % angeben."},
+    en:{sub:"3D printing cost calculator",h_job:"Print job",l_h:"Print time (hours)",l_min:"Minutes",
+      l_parts:"Parts per print",u_pcs:"pcs",l_cur:"Currency",h_mat:"Material",l_w:"Material used",
+      l_kg:"Price per kilogram",hint_mat:"Include supports, brim and purge – your slicer reports the total.",
+      l_extra:"Extra material per print (glue, inserts, paint)",h_pow:"Electricity",l_watt:"Average power draw",
+      l_kwh:"Electricity price",hint_pow:"Average across the whole print, including heated bed and standby.",
+      h_mach:"Machine hours",l_buy:"Purchase & accessories",l_life:"Expected lifetime",
+      l_maint:"Maintenance & wear per hour (nozzles, plates, belts)",h_lab:"Labour",l_work:"Prep & post-processing",
+      l_rate:"Hourly rate",hint_lab:"Slicing, bed prep, support removal, sanding, packing.",h_risk:"Failures & markup",
+      l_fail:"Failure rate",l_marg:"Profit markup",
+      hint_risk:"Failed prints use full material, power and machine time. Labour is counted once per job. Markup applies to cost. Fees, shipping and taxes are excluded.",h_res:"Cost breakdown",
+      r_mat:"Material",r_pow:"Electricity",r_mach:"Machine hours",r_lab:"Labour",r_sub:"Cost per print",
+      r_fail:"Failure allowance",r_tot:"Cost incl. failures",r_unit:"Unit cost",r_sell:"Selling price per unit",
+      r_profit:"Profit per unit",r_hr:"Cost per print hour",reset:"Reset values",
+      pro_t:"LayerTally Pro – offline edition",
+      pro_d:"Multiple printers and materials, job history, quote PDF, CSV export, multi-colour and batch costing – works without internet.",
+      pro_c:"View Pro →",foot:"Everything is calculated locally in your browser. Your inputs stay in your browser.",
+      t_unit:"Unit cost",t_sell:"Sell per unit",
+      e_time:"Enter print time: hours and minutes must be numbers ≥ 0, minutes below 60.",
+      e_time0:"Print time must be greater than 0.",
+      e_parts:"Parts per print: whole number from 1.",e_mat:"Material: usage, price per kg and extras must be numbers ≥ 0.",
+      e_pow:"Electricity: power and price must be numbers ≥ 0.",
+      e_mach:"Machine: purchase ≥ 0 and lifetime > 0 required.",
+      e_lab:"Labour: minutes and hourly rate must be numbers ≥ 0.",
+      e_risk:"Enter failure rate 0–95 % and markup ≥ 0 %."}
+  };
+  var lang="de", $=function(id){return document.getElementById(id);};
+  var F=["hours","mins","parts","weight","kg","extra","watt","kwh","buy","life","maint","work","rate","fail","marg"];
+  var DEF={hours:"6",mins:"30",parts:"1",weight:"120",kg:"22",extra:"0",watt:"110",kwh:"0.32",
+           buy:"450",life:"4000",maint:"0.05",work:"20",rate:"25",fail:"8",marg:"30"};
+
+  function num(id){ var el=$(id), v=el.value.trim().replace(",",".");
+    if(v==="") return NaN; var n=Number(v); return isFinite(n)?n:NaN; }
+  function mark(ids,bad){ ids.forEach(function(id){ $(id).parentNode.classList.toggle("bad",bad); }); }
+  function err(id,key){ var e=$(id); e.textContent=key?T[lang][key]:""; e.classList.toggle("on",!!key); }
+  function money(v){ var c=$("cur").value;
+    return c+v.toLocaleString(lang==="de"?"de-DE":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function calc(){
+    var ok=true, h=num("hours"), mi=num("mins"), parts=num("parts"), w=num("weight"), kg=num("kg"),
+        ex=num("extra"), watt=num("watt"), kwh=num("kwh"), buy=num("buy"), life=num("life"),
+        mt=num("maint"), wk=num("work"), rate=num("rate"), fail=num("fail"), marg=num("marg");
+
+    var tBad=!(h>=0)||!(mi>=0)||mi>=60;
+    var time=tBad?0:h+mi/60;
+    if(tBad){ err("e_time","e_time"); } else if(time<=0){ err("e_time","e_time0"); } else { err("e_time",""); }
+    mark(["hours","mins"],tBad||time<=0); if(tBad||time<=0) ok=false;
+
+    var pBad=!(parts>=1)||Math.floor(parts)!==parts;
+    err("e_parts",pBad?"e_parts":""); mark(["parts"],pBad); if(pBad){ok=false;}
+
+    var mBad=!(w>=0)||!(kg>=0)||!(ex>=0);
+    err("e_mat",mBad?"e_mat":""); mark(["weight","kg","extra"],mBad); if(mBad){ok=false;}
+
+    var eBad=!(watt>=0)||!(kwh>=0);
+    err("e_pow",eBad?"e_pow":""); mark(["watt","kwh"],eBad); if(eBad){ok=false;}
+
+    var cBad=!(buy>=0)||!(life>0)||!(mt>=0);
+    err("e_mach",cBad?"e_mach":""); mark(["buy","life","maint"],cBad); if(cBad){ok=false;}
+
+    var lBad=!(wk>=0)||!(rate>=0);
+    err("e_lab",lBad?"e_lab":""); mark(["work","rate"],lBad); if(lBad){ok=false;}
+
+    var rBad=!(fail>=0)||fail>95||!(marg>=0);
+    err("e_risk",rBad?"e_risk":""); mark(["fail","marg"],rBad); if(rBad){ok=false;}
+
+    var out=["r_mat","r_pow","r_mach","r_lab","r_sub","r_fail","r_tot","r_unit","r_sell","r_profit","r_hr","t_unit","t_sell"];
+    if(!ok){ out.forEach(function(id){ $(id).textContent="–"; });
+      ["b_mat","b_pow","b_mach","b_lab"].forEach(function(id){ $(id).style.width="0"; }); return; }
+
+    var cMat = w/1000*kg + ex,
+        cPow = watt/1000*time*kwh,
+        cMach= time*(buy/life + mt),
+        cLab = wk/60*rate,
+        sub  = cMat+cPow+cMach+cLab,
+        tot  = (cMat+cPow+cMach)/(1-fail/100)+cLab,
+        unit = tot/parts,
+        sell = unit*(1+marg/100);
+
+    $("r_mat").textContent=money(cMat);
+    $("r_pow").textContent=money(cPow);
+    $("r_mach").textContent=money(cMach);
+    $("r_lab").textContent=money(cLab);
+    $("r_sub").textContent=money(sub);
+    $("r_fail").textContent=money(tot-sub);
+    $("r_tot").textContent=money(tot);
+    $("r_unit").textContent=money(unit);
+    $("r_sell").textContent=money(sell);
+    $("r_profit").textContent=money(sell-unit);
+    $("r_hr").textContent=money(tot/(time/(1-fail/100)));
+    $("t_unit").textContent=money(unit);
+    $("t_sell").textContent=money(sell);
+
+    var p=[cMat,cPow,cMach,cLab], ids=["b_mat","b_pow","b_mach","b_lab"];
+    ids.forEach(function(id,i){ $(id).style.width=(sub>0?p[i]/sub*100:0)+"%"; });
+  }
+
+  function setLang(l){
+    lang=l; document.documentElement.lang=l;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var v=T[l][el.getAttribute("data-i18n")]; if(v!=null) el.textContent=v; });
+    document.querySelectorAll(".langbar button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.lang===l)); });
+    calc();
+  }
+  function setCur(){
+    var s=$("cur").value.trim();
+    document.querySelectorAll(".unit.cur").forEach(function(u){
+      var t=u.getAttribute("data-suffix");
+      if(t===null){ t=u.textContent.replace(/^[^/]*/,""); u.setAttribute("data-suffix",t); }
+      u.textContent=s+t; });
+    calc();
+  }
+
+  F.forEach(function(id){ var el=$(id); el.addEventListener("input",calc); el.addEventListener("change",calc); });
+  $("cur").addEventListener("change",setCur);
+  document.querySelectorAll(".langbar button").forEach(function(b){
+    b.addEventListener("click",function(){ setLang(b.dataset.lang); }); });
+  $("reset").addEventListener("click",function(){
+    F.forEach(function(id){ $(id).value=DEF[id]; }); $("cur").selectedIndex=0; setCur(); });
+
+  setLang("de");
+  setCur();
+})();
+</script>
+</body>
+</html>
